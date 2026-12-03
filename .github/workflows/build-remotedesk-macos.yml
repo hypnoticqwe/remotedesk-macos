@@ -2,9 +2,6 @@ name: Build RemoteDesk macOS
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - custom/macos
 
 permissions:
   contents: read
