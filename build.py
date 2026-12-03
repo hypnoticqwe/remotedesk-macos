@@ -34,6 +34,8 @@ else:
     flutter_build_dir = 'build/linux/x64/release/bundle/'
 flutter_build_dir_2 = f'flutter/{flutter_build_dir}'
 skip_cargo = False
+MACOS_APP_NAME = "RemoteDesk"
+MACOS_DMG_NAME = "remotedesk"
 
 
 def get_deb_arch() -> str:
@@ -946,11 +948,11 @@ def build_flutter_dmg(version, features):
     mac_arch = 'arm64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x86_64'
     system2(
         f'FLUTTER_XCODE_ARCHS={mac_arch} FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter build macos --release')
-    system2('cp -rf ../target/release/service ./build/macos/Build/Products/Release/RustDesk.app/Contents/MacOS/')
+    system2(f'cp -rf ../target/release/service ./build/macos/Build/Products/Release/{MACOS_APP_NAME}.app/Contents/MacOS/')
     '''
     system2(
-        "create-dmg --volname \"RustDesk Installer\" --window-pos 200 120 --window-size 800 400 --icon-size 100 --app-drop-link 600 185 --icon RustDesk.app 200 190 --hide-extension RustDesk.app rustdesk.dmg ./build/macos/Build/Products/Release/RustDesk.app")
-    os.rename("rustdesk.dmg", f"../rustdesk-{version}.dmg")
+        f"create-dmg --volname \"{MACOS_APP_NAME} Installer\" --window-pos 200 120 --window-size 800 400 --icon-size 100 --app-drop-link 600 185 --icon {MACOS_APP_NAME}.app 200 190 --hide-extension {MACOS_APP_NAME}.app {MACOS_DMG_NAME}.dmg ./build/macos/Build/Products/Release/{MACOS_APP_NAME}.app")
+    os.rename(f"{MACOS_DMG_NAME}.dmg", f"../{MACOS_DMG_NAME}-{version}.dmg")
     '''
     os.chdir("..")
 

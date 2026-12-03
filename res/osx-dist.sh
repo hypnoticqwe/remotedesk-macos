@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-echo $MACOS_CODESIGN_IDENTITY
+APP_NAME="RemoteDesk"
+DMG_NAME="remotedesk-$VERSION.dmg"
+APP_PATH="./flutter/build/macos/Build/Products/Release/${APP_NAME}.app"
+
+echo "$MACOS_CODESIGN_IDENTITY"
 cargo install flutter_rust_bridge_codegen --version 1.80.1 --features uuid --locked
-cd flutter; flutter pub get; cd -
+(cd flutter && flutter pub get)
 ~/.cargo/bin/flutter_rust_bridge_codegen --rust-input ./src/flutter_ffi.rs --dart-output ./flutter/lib/generated_bridge.dart --c-output ./flutter/macos/Runner/bridge_generated.h
 ./build.py --flutter
-rm rustdesk-$VERSION.dmg
+rm -f "$DMG_NAME"
 # security find-identity -v
-codesign --force --options runtime -s $MACOS_CODESIGN_IDENTITY --deep --strict ./flutter/build/macos/Build/Products/Release/RustDesk.app -vvv
-create-dmg --icon "RustDesk.app" 200 190 --hide-extension "RustDesk.app" --window-size 800 400 --app-drop-link 600 185 rustdesk-$VERSION.dmg ./flutter/build/macos/Build/Products/Release/RustDesk.app
-codesign --force --options runtime -s $MACOS_CODESIGN_IDENTITY --deep --strict rustdesk-$VERSION.dmg -vvv
-# notarize the rustdesk-${{ env.VERSION }}.dmg
-rcodesign notary-submit --api-key-path ~/.p12/api-key.json  --staple rustdesk-$VERSION.dmg
+codesign --force --options runtime -s "$MACOS_CODESIGN_IDENTITY" --deep --strict "$APP_PATH" -vvv
+create-dmg --icon "${APP_NAME}.app" 200 190 --hide-extension "${APP_NAME}.app" --window-size 800 400 --app-drop-link 600 185 "$DMG_NAME" "$APP_PATH"
+codesign --force --options runtime -s "$MACOS_CODESIGN_IDENTITY" --deep --strict "$DMG_NAME" -vvv
+# notarize the "$DMG_NAME"
+rcodesign notary-submit --api-key-path ~/.p12/api-key.json --staple "$DMG_NAME"

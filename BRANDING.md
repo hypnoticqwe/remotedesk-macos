@@ -1,0 +1,47 @@
+# RemoteDesk macOS 二开说明
+
+当前基线：RustDesk 1.5.3，工作分支 `custom/macos`。
+
+## 占位品牌
+
+| 项目 | 值 |
+| --- | --- |
+| 显示名 | RemoteDesk |
+| Bundle ID | `com.example.remotedesk` |
+| URL Scheme | `remotedesk` |
+| macOS 组织标识 | `com.example` |
+| 应用图标 | `res/mac-icon.png` / `flutter/macos/Runner/AppIcon.icns` |
+
+正式发布前应把 `com.example.remotedesk` 替换成自有域名下的 Bundle ID，并替换图标。
+
+## 已清理的 macOS 应用层指纹
+
+- App 名称、窗口标题、菜单、关于页、Dock/程序坞名称
+- Bundle ID、URL Scheme、Xcode Product Name、开发团队 ID
+- 配置目录、日志目录、IPC 套接字、LaunchAgent/LaunchDaemon 标签
+- macOS 安装/卸载/更新 AppleScript 中的可见名称和路径
+- App 图标、托盘图标、应用内图标资源
+- 关于页的 RustDesk 官网/隐私链接（自定义客户端下隐藏）
+- “Powered by RustDesk” 展示
+- 更新临时目录、更新锁、更新线程名等内部标识
+
+## 保留项
+
+- 默认 RustDesk 公共服务器、端口和公钥未改动，否则在没有自建服务器时会失去连接能力。
+- 更新签名校验、TLS 校验等安全逻辑未改动。
+- AGPL-3.0 许可证、源码版权声明和必要的上游归属信息保留。对外分发二进制时需要同时履行 AGPL 源码提供义务。
+- `liblibrustdesk.dylib`、`rustdesk_core_main` 等 ABI 名称保留，避免破坏 Flutter/Rust 桥接；它们不出现在普通 UI 中。
+
+## 构建
+
+需要 Xcode、Rust 1.81、Flutter 3.44.9（Apple Silicon）以及 vcpkg 依赖。官方 CI 基线可参考 `.github/workflows/flutter-build.yml` 的 `build-for-macOS` 任务。
+
+```bash
+python3 build.py --flutter --hwcodec --unix-file-copy-paste --screencapturekit
+```
+
+生成的 App 位于：
+
+```text
+flutter/build/macos/Build/Products/Release/RemoteDesk.app
+```
