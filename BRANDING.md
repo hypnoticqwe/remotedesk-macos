@@ -45,3 +45,7 @@ python3 build.py --flutter --hwcodec --unix-file-copy-paste --screencapturekit
 ```text
 flutter/build/macos/Build/Products/Release/RemoteDesk.app
 ```
+
+## GitHub Actions
+
+仓库带有 `.github/workflows/build-remotedesk-macos.yml`，可在 GitHub 的 macOS runner 上生成未签名 `.app`、`.zip` 和 `.dmg`。工作流通过 `patches/hbb_common-remotedesk.patch` 在 CI 中应用子模块的两行品牌改动，因此不需要单独发布 `hbb_common` 仓库。
