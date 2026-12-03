@@ -49,3 +49,31 @@ flutter/build/macos/Build/Products/Release/RemoteDesk.app
 ## GitHub Actions
 
 仓库带有 `.github/workflows/build-remotedesk-macos.yml`，可在 GitHub 的 macOS runner 上生成未签名 `.app`、`.zip` 和 `.dmg`。工作流通过 `patches/hbb_common-remotedesk.patch` 在 CI 中应用子模块的两行品牌改动，因此不需要单独发布 `hbb_common` 仓库。
+
+## 已产出安装包
+
+GitHub Actions（`build-remotedesk-macos.yml`）已在 macOS 26 arm64 runner 上完成构建：
+
+- 运行记录：https://github.com/hypnoticqwe/remotedesk-macos/actions/runs/47051498205
+- 发布页：https://github.com/hypnoticqwe/remotedesk-macos/releases/tag/v1.5.3-remotedesk
+- 本地文件：`dist/RemoteDesk-1.5.3-macos-arm64.dmg`
+
+校验信息：
+
+- Bundle ID：`com.example.remotedesk`
+- 版本：`1.5.3`，最低系统要求 macOS 12.3
+- 签名：ad-hoc（未做 Developer ID 签名与公证）
+
+首次打开被 macOS 拦截时，右键选择“打开”，或执行：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/RemoteDesk.app
+```
+
+## 重新构建
+
+```bash
+gh workflow run build-remotedesk-macos.yml -R hypnoticqwe/remotedesk-macos --ref custom/macos
+gh workflow run publish-remotedesk-release.yml -R hypnoticqwe/remotedesk-macos \
+  --ref custom/macos -f run-id=<构建运行ID> -f tag=v1.5.3-remotedesk
+```
