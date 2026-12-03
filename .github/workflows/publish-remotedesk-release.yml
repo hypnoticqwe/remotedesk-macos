@@ -1,0 +1,59 @@
+name: Publish RemoteDesk release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: "Workflow run id that produced the macOS artifact"
+        required: true
+      tag:
+        description: "Release tag"
+        required: true
+        default: "v1.5.3-remotedesk"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download build artifact
+        if: inputs.run-id != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download "${{ inputs.run-id }}" \
+            -R "${{ github.repository }}" \
+            -n "RemoteDesk-1.5.3-macos-arm64" \
+            -D ./out
+
+      - name: Collect release files
+        if: inputs.run-id != ''
+        run: |
+          mkdir -p release
+          find out -type f \( -name '*.dmg' -o -name '*.zip' \) -exec cp {} release/ \;
+          ls -lh release
+
+      - name: Publish release assets
+        if: inputs.run-id != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* -R "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" release/* \
+              -R "${{ github.repository }}" \
+              --title "RemoteDesk $TAG (macOS arm64, unsigned)" \
+              --notes "Unsigned macOS build of RemoteDesk, rebranded from RustDesk 1.5.3.
+
+          The app is ad-hoc signed only. On first launch macOS may block it:
+          right-click the app and choose Open, or run
+          \`xattr -dr com.apple.quarantine /Applications/RemoteDesk.app\`.
+
+          Source is licensed under AGPL-3.0." \
+              --latest=false
+          fi
